@@ -1,81 +1,85 @@
-# GraalVM Liquibase Gradle REST API
+# Demo Native LiquiBase - Spring WebFlux
 
-Este proyecto es una API REST con Spring Boot, Java 17, Liquibase y H2 Database.
+Este proyecto es una aplicación Spring Boot que utiliza Spring WebFlux para crear una API REST reactiva con las siguientes características:
 
-## Características
+## Tecnologías utilizadas
 
-- Java 17
-- Spring Boot 3.3.0
-- Liquibase para migraciones de base de datos
-- H2 Database en memoria
-- API REST completa para gestión de personas
-- Datos de prueba cargados automáticamente
+- **Spring Boot 3.3.0** - Framework principal
+- **Spring WebFlux** - Para programación reactiva
+- **Spring Data R2DBC** - Para acceso reactivo a la base de datos
+- **H2 Database** - Base de datos en memoria con soporte R2DBC
+- **Liquibase** - Para gestión de migraciones de base de datos
+- **GraalVM Native Image** - Para compilación nativa
 
-## Cómo ejecutar
+## Características principales
 
-### Requisitos
-- Java 17 o superior
-- Gradle
+- **API REST reactiva** - Todos los endpoints devuelven `Mono` o `Flux`
+- **Programación no bloqueante** - Utiliza Project Reactor para operaciones asíncronas
+- **Base de datos reactiva** - Usa R2DBC para acceso no bloqueante a la base de datos
+- **Migraciones automáticas** - Liquibase maneja la creación de tablas
+- **Compilación nativa** - Soporte para GraalVM Native Image
 
-### Ejecutar la aplicación
+## Endpoints disponibles
+
+- `GET /api/persons` - Obtener todas las personas
+- `GET /api/persons/{id}` - Obtener una persona por ID
+- `POST /api/persons` - Crear una nueva persona
+- `PUT /api/persons/{id}` - Actualizar una persona existente
+- `DELETE /api/persons/{id}` - Eliminar una persona
+- `GET /api/persons/health` - Verificar el estado de la API
+
+## Ejecución
+
+### Ejecución normal
 ```bash
 ./gradlew bootRun
 ```
 
-La aplicación se ejecutará en `http://localhost:8080`
-
-## Endpoints de la API
-
-### Obtener todas las personas
-```
-GET /api/persons
+### Ejecución nativa
+```bash
+./gradlew nativeCompile
+./build/native/nativeCompile/demo
 ```
 
-### Obtener una persona por ID
-```
-GET /api/persons/{id}
-```
-
-### Crear una nueva persona
-```
-POST /api/persons
-Content-Type: application/json
-
-{
-  "name": "Nuevo Usuario"
-}
+### Ejecución con script
+```bash
+./run-native.sh
 ```
 
-### Actualizar una persona
-```
-PUT /api/persons/{id}
-Content-Type: application/json
+## Estructura del proyecto
 
-{
-  "name": "Usuario Actualizado"
-}
 ```
+src/main/java/com/example/demo/
+├── DemoApplication.java      # Clase principal de Spring Boot
+├── Person.java              # Entidad de dominio
+├── PersonRepository.java    # Repositorio reactivo
+├── PersonService.java       # Servicio de negocio
+└── PersonController.java    # Controlador REST
 
-### Eliminar una persona
-```
-DELETE /api/persons/{id}
-```
-
-### Health check
-```
-GET /api/persons/health
+src/main/resources/
+├── application.yml          # Configuración de la aplicación
+├── data.sql                # Datos iniciales
+└── db/
+    ├── changelog/          # Archivos de Liquibase
+    └── migration/          # Migraciones SQL
 ```
 
-## Base de datos
+## Diferencias con Spring Web tradicional
 
-- **H2 Console**: http://localhost:8080/h2-console
-- **JDBC URL**: `jdbc:h2:mem:testdb`
-- **Usuario**: `sa`
-- **Contraseña**: (vacía)
+1. **Dependencias**: Usa `spring-boot-starter-webflux` en lugar de `spring-boot-starter-web`
+2. **Base de datos**: Usa `spring-boot-starter-data-r2dbc` en lugar de `spring-boot-starter-data-jdbc`
+3. **Repositorios**: Extiende `ReactiveCrudRepository` en lugar de `CrudRepository`
+4. **Controladores**: Devuelven `Mono<T>` o `Flux<T>` en lugar de tipos síncronos
+5. **Servicios**: Implementan lógica reactiva usando Project Reactor
+6. **Configuración**: Usa R2DBC para conexiones reactivas a la base de datos
 
-## Datos de prueba
+## Ventajas de Spring WebFlux
 
-La aplicación carga automáticamente 10 personas de prueba desde `src/main/resources/data.sql`.
+- **Escalabilidad**: Maneja más conexiones concurrentes con menos recursos
+- **No bloqueante**: Las operaciones I/O no bloquean hilos
+- **Backpressure**: Manejo automático de la presión de datos
+- **Funcional**: Programación funcional y declarativa
+- **Event-driven**: Arquitectura basada en eventos
 
 ## Ejemplos de uso con curl
 

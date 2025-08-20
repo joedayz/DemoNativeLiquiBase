@@ -1,14 +1,13 @@
 package com.example.demo;
 
-import org.springframework.data.jdbc.repository.query.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.r2dbc.repository.Query;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
+import reactor.core.publisher.Flux;
 
 @Repository
-public interface PersonRepository extends CrudRepository<Person, Long> {
+public interface PersonRepository extends ReactiveCrudRepository<Person, Long> {
     
     @Query("SELECT * FROM PERSON")
-    List<Person> findAll();
+    Flux<Person> findAll();
 } 

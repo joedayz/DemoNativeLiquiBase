@@ -2,65 +2,59 @@ package com.example.demo;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/persons")
 @CrossOrigin(origins = "*")
 public class PersonController {
 
-    private final PersonRepository personRepository;
+    private final PersonService personService;
 
-    public PersonController(PersonRepository personRepository) {
-        this.personRepository = personRepository;
+    public PersonController(PersonService personService) {
+        this.personService = personService;
     }
 
     @GetMapping
-    public List<Person> getAllPersons() {
-        return personRepository.findAll();
+    public Flux<Person> getAllPersons() {
+        return personService.getAllPersons();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Person> getPersonById(@PathVariable Long id) {
-        Optional<Person> person = personRepository.findById(id);
-        if (person.isPresent()) {
-            return ResponseEntity.ok(person.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public Mono<ResponseEntity<Person>> getPersonById(@PathVariable Long id) {
+        return personService.getPersonById(id)
+                .map(person -> ResponseEntity.ok(person))
+                .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Person createPerson(@RequestBody Person person) {
-        return personRepository.save(person);
+    public Mono<Person> createPerson(@RequestBody Person person) {
+        return personService.createPerson(person);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Person> updatePerson(@PathVariable Long id, @RequestBody Person person) {
-        Optional<Person> existingPerson = personRepository.findById(id);
-        if (existingPerson.isPresent()) {
-            person.setId(id);
-            return ResponseEntity.ok(personRepository.save(person));
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public Mono<ResponseEntity<Person>> updatePerson(@PathVariable Long id, @RequestBody Person person) {
+        return personService.updatePerson(id, person)
+                .map(updatedPerson -> ResponseEntity.ok(updatedPerson))
+                .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePerson(@PathVariable Long id) {
-        Optional<Person> existingPerson = personRepository.findById(id);
-        if (existingPerson.isPresent()) {
-            personRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public Mono<ResponseEntity<Void>> deletePerson(@PathVariable Long id) {
+        return personService.personExists(id)
+                .flatMap(exists -> {
+                    if (exists) {
+                        return personService.deletePerson(id)
+                                .then(Mono.just(ResponseEntity.noContent().<Void>build()));
+                    } else {
+                        return Mono.just(ResponseEntity.notFound().build());
+                    }
+                });
     }
 
     @GetMapping("/health")
-    public ResponseEntity<String> health() {
-        return ResponseEntity.ok("API is running!");
+    public Mono<ResponseEntity<String>> health() {
+        return Mono.just(ResponseEntity.ok("API is running!"));
     }
 } 
